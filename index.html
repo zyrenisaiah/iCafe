@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="iCafé serves coffee, tea and cold drinks. In every cup you drink, you help build the church.">
+<title>iCafé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one fixed WebGL world made only of the café's own photographs and logo, hung in depth. Five fixed text panels
+   crossfade while the camera flies forward through them: hello, drinks, menu board, place, why.
+   Copy sits in a left column on desktop and is bottom-anchored on phones. Palette comes from the iCafé seal: chocolate and white. */
+:root{
+  --choc:#6b3517; --choc-hi:#8a4a22; --ember:#2b150b; --night:#150c08;
+  --bone:#f6f0e3; --gilt:#e3ab43;
+  --fg:var(--bone);
+  --display:'Gilda Display','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--choc)}
+body{margin:0;background:var(--choc);color:var(--bone);font-family:var(--body);font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gilt);outline-offset:3px}
+
+#sky,#gl,.grain,.vignette{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{background:linear-gradient(180deg,var(--choc),var(--choc-hi))}
+#gl{opacity:0;transition:opacity 1.4s ease .1s}
+body.ready #gl{opacity:1}
+.grain{opacity:.38;mix-blend-mode:overlay;z-index:5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{z-index:5;background:radial-gradient(120% 95% at 50% 45%,transparent 55%,rgba(10,4,2,.4) 100%)}
+#spacer{width:1px;pointer-events:none}
+
+/* header + chapter rail */
+.top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
+  pointer-events:none}
+.mark{display:inline-flex;pointer-events:auto;border-radius:50%;box-shadow:0 2px 14px rgba(10,4,2,.45)}
+.mark img{width:56px;height:56px;display:block;border-radius:50%}
+.rail{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:.35rem;align-items:flex-end;color:var(--bone)}
+.rail button{display:flex;align-items:center;gap:.7rem;background:none;border:0;padding:.45rem .3rem;font-size:.85rem;letter-spacing:.01em}
+.rail .lbl{opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;white-space:nowrap;text-shadow:0 1px 8px rgba(10,4,2,.7)}
+.rail button:hover .lbl,.rail button:focus-visible .lbl,.rail button[aria-current="true"] .lbl{opacity:1;transform:none}
+.rail .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;transition:background .3s,transform .3s}
+.rail button[aria-current="true"] .dot{background:currentColor;transform:scale(1.25)}
+
+/* panels */
+.panel{position:fixed;inset:0;z-index:10;display:flex;align-items:center;isolation:isolate;pointer-events:none;
+  padding:0 max(7vw,20px);color:var(--fg);will-change:opacity,transform;--scrim:rgba(30,14,6,.86)}
+.panel[inert]{visibility:hidden}
+.panel .col{width:min(29rem,100%);pointer-events:auto}
+.panel--center{justify-content:center;text-align:center}
+.panel--center .col{width:min(66rem,100%)}
+
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,5.4vw,5.6rem);line-height:1;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(20,8,2,.45)}
+h1 .line{display:block;overflow:hidden;padding:.06em .1em .1em;margin:-.06em -.1em -.1em}
+h1 .line>span{display:block;animation:rise 1.5s cubic-bezier(.16,.84,.24,1) both}
+h1 .line:nth-child(2)>span{animation-delay:.14s}
+@keyframes rise{from{transform:translateY(108%)}to{transform:none}}
+h2{font-size:clamp(2.5rem,5.2vw,4.5rem);line-height:1;letter-spacing:-.018em}
+p{margin:0}
+.lede{margin:1.7rem auto 0;font-size:1.12rem;max-width:34rem;opacity:.94}
+.panel:not(.panel--center) p.body{margin-top:1.3rem;opacity:.93}
+.btn{margin-top:2rem;display:inline-block;background:transparent;border:1px solid currentColor;padding:.8rem 1.5rem;border-radius:2px;
+  font-weight:500;letter-spacing:.01em;transition:background .25s,color .25s}
+.btn:hover{background:var(--bone);color:var(--ember)}
+
+.seg{display:flex;flex-wrap:wrap;margin-top:1.8rem;border:1px solid currentColor;border-radius:2px;width:max-content;max-width:100%}
+.seg button{background:none;border:0;padding:.7rem 1.3rem;font-weight:500;transition:background .25s,color .25s}
+.seg button+button{border-left:1px solid currentColor}
+.seg button[aria-checked="true"]{background:var(--bone);color:var(--ember)}
+.note{margin-top:1.2rem;min-height:3.4em}
+
+.board{margin:1.8rem 0 0;border-top:1px solid rgba(246,240,227,.45)}
+.board div{display:grid;grid-template-columns:8.5rem 1fr;gap:1rem;align-items:baseline;padding:.75rem 0;border-bottom:1px solid rgba(246,240,227,.45)}
+.board dt{font-family:var(--display);font-size:1.5rem;line-height:1.15}
+.board dd{margin:0;font-size:.97rem;opacity:.92}
+
+.credit{margin-top:1.4rem;font-size:.82rem;opacity:.7}
+.acro{list-style:none;margin:1.8rem 0 0;padding:0;display:flex;flex-direction:column;gap:.1rem;font-family:var(--display);font-size:clamp(1.9rem,3.4vw,2.7rem);line-height:1.15}
+.acro b{font-weight:400;color:var(--gilt)}
+.churchmark{display:flex;align-items:center;gap:1rem;margin-top:2rem}
+.churchmark img{width:84px;height:84px;display:block;border-radius:8px}
+.churchmark p{font-size:.95rem;max-width:15rem;opacity:.92}
+
+@media (max-width:760px),(max-aspect-ratio:17/20){
+  body{font-size:16px}
+  .mark img{width:46px;height:46px}
+  .panel{align-items:flex-end;padding:0 max(20px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 64px) max(20px,env(safe-area-inset-left,0px))}
+  .panel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:80%;z-index:-1;
+    background:linear-gradient(to top,var(--scrim) 40%,transparent)}
+  .panel--center{text-align:left;justify-content:flex-start}
+  .lede{margin-left:0}
+  h1{font-size:clamp(2.3rem,10.4vw,3.8rem)}
+  h2{font-size:clamp(2.1rem,9.6vw,3.2rem)}
+  .rail{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);right:auto;left:50%;transform:translateX(-50%);flex-direction:row;gap:.2rem;align-items:center}
+  .rail button{padding:.6rem .6rem}
+  .rail .lbl{display:none}
+  .btn{margin-top:1.2rem}
+  .board div{grid-template-columns:6.4rem 1fr;gap:.7rem;padding:.55rem 0}
+  .board dt{font-size:1.25rem}
+  .board dd{font-size:.9rem}
+  .acro{font-size:1.8rem;margin-top:1.1rem}
+  .churchmark{margin-top:1.1rem}
+  .churchmark img{width:60px;height:60px}
+}
+@media (prefers-reduced-motion:reduce){
+  h1 .line>span{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="mark" href="#top" id="markLink" aria-label="iCafé, back to the start"><img src="img/logo.png" alt="iCafé"></a>
+</header>
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+
+<div id="spacer"></div>
+
+<main>
+<section class="panel panel--center" id="p0" aria-labelledby="h0">
+  <div class="col">
+    <h1 id="h0"><span class="line"><span>In every cup you drink,</span></span><span class="line"><span>you help build the church.</span></span></h1>
+    <p class="lede">iCafé serves coffee, tea and cold drinks. Scroll to take a look inside.</p>
+    <button class="btn" type="button" data-go="1">Take a look</button>
+  </div>
+</section>
+
+<section class="panel" id="p1" aria-labelledby="h1t" inert>
+  <div class="col">
+    <h2 id="h1t">Hot or iced.</h2>
+    <p class="body">Pick how you take it.</p>
+    <div class="seg" id="seg1" role="radiogroup" aria-label="Hot or iced">
+      <button type="button" role="radio" aria-checked="true" data-key="hot" data-note="A latte with a leaf poured into the foam. Hot chocolate is on the board too.">Hot</button>
+      <button type="button" role="radio" aria-checked="false" data-key="iced" data-note="Iced coffee, chillax tea and soda coolers, served cold with a dome lid.">Iced</button>
+    </div>
+    <p class="note" id="note1" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="panel" id="p2" aria-labelledby="h2t" inert>
+  <div class="col">
+    <h2 id="h2t">What's on the board.</h2>
+    <dl class="board">
+      <div><dt>Chillax tea</dt><dd>Chamomile, Earl Grey, green tea, apple cinnamon and a full-leaf tea latte. Hot or iced.</dd></div>
+      <div><dt>Chocolate</dt><dd>Hot chocolate and iced chocolate.</dd></div>
+      <div><dt>Soda coolers</dt><dd>Apple, strawberry, lychee and passion fruit.</dd></div>
+      <div><dt>Smoothies</dt><dd>Blended cold.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel" id="p3" aria-labelledby="h3t" inert>
+  <div class="col">
+    <h2 id="h3t">Stay a while.</h2>
+    <p class="body">Choose a view.</p>
+    <div class="seg" id="seg3" role="radiogroup" aria-label="Place">
+      <button type="button" role="radio" aria-checked="true" data-key="out" data-note="A building with a colorful front and blue glass.">Outside</button>
+      <button type="button" role="radio" aria-checked="false" data-key="counter" data-note="Warm wood, pendant lights and a counter to order at.">Counter</button>
+      <button type="button" role="radio" aria-checked="false" data-key="seat" data-note="Soft seating and tables for friends, groups and quiet study.">Seating</button>
+    </div>
+    <p class="note" id="note3" aria-live="polite"></p>
+    <p class="credit">Interior photos: Happy and Busy Travels.</p>
+  </div>
+</section>
+
+<section class="panel" id="p4" aria-labelledby="h4t" inert>
+  <div class="col">
+    <h2 id="h4t">Why iCafé</h2>
+    <ul class="acro" aria-label="I connect, assist, fellowship, enjoy">
+      <li>I <b>C</b>onnect</li>
+      <li><b>A</b>ssist</li>
+      <li><b>F</b>ellowship</li>
+      <li><b>E</b>njoy</li>
+    </ul>
+    <div class="churchmark">
+      <img src="img/church.jpg" alt="We Exalt You Jesus!">
+      <p>In every cup you drink, you help build the church.</p>
+    </div>
+    <button class="btn" type="button" data-go="0">Back to the start</button>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const N=5, STEP=30, EXTRA=.6, DRIFT=1.0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mot=reduce?0:1;
+const mq=matchMedia('(max-width:760px), (max-aspect-ratio: 17/20)');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mixRGB=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const rgbCss=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
+
+const CHAPTERS=['Hello','Drinks','Board','Place','Why'];
+const SKY_TOP=['#5a2a10','#2b150b','#1c1511','#150c08','#6b3517'].map(hex2rgb);
+const SKY_BOT=['#7a3f1b','#4a2210','#33241a','#2a1a12','#8a4a22'].map(hex2rgb);
+const SHIFT_X=[0,.2,.2,.2,.2];   // desktop: scene slides right so copy can sit left
+const SHIFT_Y=[.2,.24,.24,.24,.26];  // phone: scene slides up so copy can sit below
+const focus={f1:'hot',f3:'out'};
+
+/* ---------- DOM wiring ---------- */
+const spacer=$('#spacer'), sky=$('#sky'), canvasEl=$('#gl');
+const panels=$$('.panel'), rail=$('#rail');
+let W=innerWidth,H=innerHeight,mobile=mq.matches,seg=H*1.7;
+
+function goStage(i){
+  const top=i===0?0:Math.round(i*seg+(i===N-1?.25:.2)*seg);
+  scrollTo({top,behavior:reduce?'auto':'smooth'});
+}
+CHAPTERS.forEach((c,i)=>{
+  const b=document.createElement('button');b.type='button';
+  b.innerHTML='<span class="lbl">'+c+'</span><span class="dot"></span>';
+  b.setAttribute('aria-label',c);b.addEventListener('click',()=>goStage(i));rail.appendChild(b);
+});
+const railBtns=$$('button',rail);
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>goStage(+b.dataset.go)));
+$('#markLink').addEventListener('click',e=>{e.preventDefault();goStage(0)});
+
+function radios(group,onPick){
+  const items=$$('[role=radio]',group);
+  function pick(k,focusIt){
+    items.forEach((b,j)=>{b.setAttribute('aria-checked',j===k?'true':'false');b.tabIndex=j===k?0:-1});
+    if(focusIt)items[k].focus();
+    onPick(items[k]);
+  }
+  items.forEach((b,k)=>{
+    b.addEventListener('click',()=>pick(k,false));
+    b.addEventListener('keydown',e=>{
+      const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+      if(m){e.preventDefault();pick((k+m+items.length)%items.length,true)}
+    });
+  });
+  return pick;
+}
+radios($('#seg1'),b=>{focus.f1=b.dataset.key;$('#note1').textContent=b.dataset.note})(0,false);
+radios($('#seg3'),b=>{focus.f3=b.dataset.key;$('#note3').textContent=b.dataset.note})(0,false);
+
+/* ---------- 3D: the photographs, hung in depth ---------- */
+function init3D(){
+  if(typeof THREE==='undefined')return null;
+  const T=THREE;
+  let renderer;
+  try{renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:true,alpha:true,powerPreference:'high-performance'});}catch(e){return null;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.outputEncoding=T.sRGBEncoding;
+  renderer.setClearColor(0x000000,0);
+  const scene=new T.Scene();
+  scene.fog=new T.Fog(0x2b150b,16,58);
+  const camera=new T.PerspectiveCamera(40,W/H,.1,200);
+  scene.add(camera);
+  const lin=h=>new T.Color(h).convertSRGBToLinear();
+
+  const loader=new T.TextureLoader(),texs={};
+  function getTex(url,cb){
+    const e=texs[url]||(texs[url]={t:null,cbs:[],loading:false});
+    if(e.t){cb(e.t);return}
+    e.cbs.push(cb);
+    if(!e.loading){e.loading=true;loader.load(url,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=8;e.t=t;e.cbs.forEach(f=>f(t));e.cbs=[]})}
+  }
+  const dotC=document.createElement('canvas');dotC.width=dotC.height=128;
+  (function(){const g=dotC.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)})();
+  const dot=new T.CanvasTexture(dotC);
+
+  const groups=[];
+  for(let k=0;k<N;k++){const g=new T.Group();g.position.z=-STEP*k;scene.add(g);groups.push(g)}
+
+  const AR={'menu-board':738/414,'latte-cups':547/365,'iced-trio':399/501,'exterior':738/414,'counter':678/452,'seating':678/452,'logo':1};
+  const cards=[];
+  /* pose = {p:[x,y,z], r:[x,y,z], s:scale, d:brightness}; front is the resting pose, back is used when another photo in the same set has focus */
+  function card(stage,name,w,front,opt){
+    opt=opt||{};
+    const h=w/AR[name],circle=name==='logo',pad=.07;
+    const g=new T.Group(),mats=[];
+    const imgMat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0});
+    if(circle)imgMat.alphaTest=.01;
+    const img=new T.Mesh(new T.PlaneGeometry(w,h),imgMat);mats.push(imgMat);
+    const sh=new T.Sprite(new T.SpriteMaterial({map:dot,color:0x000000,transparent:true,opacity:0,depthWrite:false}));
+    sh.scale.set(w*1.55,h*1.6,1);sh.position.set(.08,-.2,-.3);mats.push(sh.material);
+    g.add(sh);
+    if(!circle){
+      const back=new T.Mesh(new T.PlaneGeometry(w+pad*2,h+pad*2),new T.MeshBasicMaterial({color:lin('#f3ece0'),transparent:true,opacity:0}));
+      back.position.z=-.012;g.add(back);mats.push(back.material);
+    }
+    g.add(img);
+    getTex('img/'+name+(circle?'.png':'.jpg'),t=>{imgMat.map=t;imgMat.needsUpdate=true});
+    groups[stage].add(g);
+    const c={g,stage,mats,imgMat,front,back:opt.back||front,mfront:opt.mfront||null,fk:opt.fk||null,key:opt.key||null,ph:Math.random()*6.28,
+      cur:{p:front.p.slice(),r:front.r.slice(),s:front.s,d:front.d},vis:0};
+    g.position.set(...front.p);g.rotation.set(...front.r);g.scale.setScalar(front.s);
+    cards.push(c);return c;
+  }
+  const P=(p,r,s,d)=>({p,r:r||[0,0,0],s:s==null?1:s,d:d==null?1:d});
+
+  /* stage 0: hello (photos sit in the corners, clear of the headline) */
+  card(0,'latte-cups',3.4,P([4.3,2.7,.2],[0,-.2,-.02]),{mfront:P([1.9,3.7,-.2],[0,-.16,-.02])});
+  card(0,'iced-trio',2.6,P([-4.4,-2.2,.4],[0,.2,.03]),{mfront:P([-1.9,2.5,.4],[0,.18,.03])});
+  card(0,'exterior',2.9,P([4.2,-2.5,-1.8],[0,-.14,.02],1,.8),{mfront:P([-1.2,5.7,-2.4],[0,.12,.02],1,.8)});
+  /* stage 1: hot or iced */
+  card(1,'latte-cups',3.8,P([.1,0,.6],[0,-.05,0]),{fk:'f1',key:'hot'});
+  card(1,'iced-trio',3.0,P([.1,0,.6],[0,.05,0]),{fk:'f1',key:'iced'});
+  /* stage 2: the board, with the seal as a sticker */
+  card(2,'menu-board',4.6,P([.1,-.1,.3],[0,.1,0]));
+  card(2,'logo',2.0,P([-2.2,1.5,1.0],[0,.15,0]));
+  /* stage 3: the place */
+  card(3,'exterior',4.4,P([.1,.1,.6],[0,-.04,0]),{fk:'f3',key:'out'});
+  card(3,'counter',3.7,P([.1,.1,.6],[0,.04,0]),{fk:'f3',key:'counter'});
+  card(3,'seating',3.7,P([.1,.1,.6],[0,-.04,0]),{fk:'f3',key:'seat'});
+  /* stage 4: the seal, with the places drifting around it */
+  card(4,'logo',4.2,P([0,0,.6],[0,0,0]));
+  card(4,'exterior',1.9,P([-2.7,2.5,-1.5],[0,.2,.04],1,.8));
+  card(4,'counter',1.9,P([2.3,2.6,-1.3],[0,-.2,-.03],1,.8));
+  card(4,'seating',1.9,P([2.4,-2.5,-.9],[0,-.2,.03],1,.8));
+  card(4,'latte-cups',2.0,P([-2.6,-2.6,-.7],[0,.2,-.03],1,.8));
+  /* unfocused photos in a set tuck into these slots, in order */
+  const SLOTS={f1:[P([-1.9,-2.3,-1.4],[0,.22,.04],.55,.5)],
+               f3:[P([-1.9,2.2,-1.4],[0,.24,.03],.5,.5),P([-1.9,-2.3,-1.2],[0,.24,-.03],.5,.5)]};
+
+  const ptr={x:0,y:0,tx:0,ty:0};
+  addEventListener('pointermove',e=>{ptr.tx=(e.clientX/innerWidth-.5)*2;ptr.ty=-(e.clientY/innerHeight-.5)*2},{passive:true});
+  function resize(){renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
+  resize();
+
+  const fogC=new T.Color();
+  function update(st){
+    const {raw,i,j,s,dt,time,u}=st;
+    ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*3));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*3));
+    const zi=-STEP*i,zj=-STEP*j;
+    const A=zi+10-DRIFT*u,B=zj+10;
+    const cz=i<N-1?A+(B-A)*st.st:A;
+    camera.position.set(ptr.x*.7*mot,ptr.y*.4*mot,cz);
+    camera.lookAt(ptr.x*.25*mot,ptr.y*.12*mot,cz-10);
+    camera.rotateZ(Math.sin(raw*Math.PI)*.03*mot);
+    const sr=mobile?0:st.mixv(SHIFT_X),su=mobile?st.mixv(SHIFT_Y):0;
+    camera.setViewOffset(W,H,-sr*W,su*H,W,H);
+
+    fogC.setRGB(st.bot[0]/255,st.bot[1]/255,st.bot[2]/255).convertSRGBToLinear();
+    scene.fog.color.copy(fogC);
+
+    const ms=mobile?clamp(camera.aspect*1.15,.5,.85):1;
+    groups.forEach(g=>g.scale.setScalar(ms));
+    const k6=1-Math.exp(-dt*6);
+    const slotN={};
+    cards.forEach(c=>{
+      const d=s-c.stage;
+      const vis=d<0?sstep(.9,.35,-d):sstep(.3,.08,d);
+      c.g.visible=vis>.003;if(!c.g.visible&&!c.fk)return;
+      let pose=c.front;
+      if(c.fk){
+        if(focus[c.fk]!==c.key){const n=slotN[c.fk]=(slotN[c.fk]||0);pose=SLOTS[c.fk][Math.min(n,SLOTS[c.fk].length-1)];slotN[c.fk]=n+1}
+      }else if(mobile&&c.mfront)pose=c.mfront;
+      for(let q=0;q<3;q++){c.cur.p[q]+=(pose.p[q]-c.cur.p[q])*k6;c.cur.r[q]+=(pose.r[q]-c.cur.r[q])*k6}
+      c.cur.s+=(pose.s-c.cur.s)*k6;c.cur.d+=(pose.d-c.cur.d)*k6;
+      c.g.position.set(c.cur.p[0],c.cur.p[1]+Math.sin(time*.6+c.ph)*.1*mot,c.cur.p[2]);
+      c.g.rotation.set(c.cur.r[0],c.cur.r[1]+ptr.x*.08*mot,c.cur.r[2]+Math.sin(time*.4+c.ph)*.012*mot);
+      c.g.scale.setScalar(c.cur.s);
+      c.mats.forEach((m,q)=>{m.opacity=vis*(q===1?.45:1)});
+      c.imgMat.color.setScalar(c.cur.d);
+    });
+    renderer.render(scene,camera);
+  }
+  return {resize,update};
+}
+
+/* ---------- main loop ---------- */
+const gl=init3D();
+if(!gl)document.body.classList.add('no-gl');
+function layout(){
+  W=innerWidth;H=innerHeight;mobile=mq.matches;seg=H*1.7;
+  spacer.style.height=(H+seg*(N-1+EXTRA))+'px';
+  if(gl)gl.resize();
+}
+layout();
+addEventListener('resize',layout);
+
+let raw=scrollY/seg,last=performance.now(),time=0,firstFrame=true;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  const target=scrollY/seg;
+  raw=reduce?target:raw+(target-raw)*(1-Math.exp(-dt*6));
+  let i=Math.floor(raw),f=raw-i,st=0;
+  if(raw>=N-1){i=N-1;f=raw-(N-1)}else st=sstep(.5,1,f);
+  i=clamp(i,0,N-1);
+  const j=Math.min(i+1,N-1),s=i+st;
+  const u=i<N-1?clamp(f/.5,0,1):clamp(f/EXTRA,0,1);
+  const mixv=a=>a[i]+(a[j]-a[i])*st;
+
+  const top=mixRGB(SKY_TOP[i],SKY_TOP[j],st),bot=mixRGB(SKY_BOT[i],SKY_BOT[j],st);
+  sky.style.background='linear-gradient(180deg,'+rgbCss(top)+','+rgbCss(bot)+')';
+  document.documentElement.style.background=rgbCss(top);
+
+  panels.forEach((p,k)=>{
+    const a=clamp(1-Math.abs(s-k)*2.2,0,1);
+    p.style.opacity=a.toFixed(3);
+    p.style.transform='translateY('+((k-s)*26).toFixed(1)+'px)';
+    const off=a<.03;
+    if(off!==p.inert)p.inert=off;
+  });
+  const act=Math.round(s);
+  railBtns.forEach((b,k)=>b.setAttribute('aria-current',k===act?'true':'false'));
+
+  if(gl)gl.update({raw,i,j,st,s,u,dt,time,mixv,bot});
+  if(firstFrame){firstFrame=false;requestAnimationFrame(()=>document.body.classList.add('ready'))}
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
