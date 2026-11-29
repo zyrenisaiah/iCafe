@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="iCafé serves coffee, tea and cold drinks. In every cup you drink, you help build the church.">
 <title>iCafé</title>
+<meta name="description" content="iCafé is the coffee shop inside the Church of God building in Dasmariñas, Cavite. Dine in or take out. In every cup you drink, you help build the church.">
+<meta name="theme-color" content="#6b3517">
+<meta property="og:type" content="website">
+<meta property="og:title" content="iCafé">
+<meta property="og:description" content="The coffee shop inside the Church of God building in Dasmariñas, Cavite. In every cup you drink, you help build the church.">
+<meta property="og:image" content="https://zyrenisaiah.github.io/iCafe/img/latte-cups.jpg">
+<meta property="og:url" content="https://zyrenisaiah.github.io/iCafe/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"iCafé","description":"The coffee shop inside the Church of God building in Dasmariñas, Cavite.","url":"https://zyrenisaiah.github.io/iCafe/","image":"https://zyrenisaiah.github.io/iCafe/img/latte-cups.jpg","logo":"https://zyrenisaiah.github.io/iCafe/img/logo.png","address":{"@type":"PostalAddress","streetAddress":"Church of God Building, Marilag Subdivision, Aguinaldo Highway","addressLocality":"Dasmariñas","addressRegion":"Cavite","addressCountry":"PH"}}</script>
+<noscript><style>.panel{position:static!important;padding:2.5rem 20px!important;min-height:auto}#spacer,#gl{display:none}.panel .col{width:min(40rem,100%)}</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Instrument+Sans:wght@400;500;600&display=swap">
@@ -41,6 +51,15 @@ body.ready #gl{opacity:1}
 .top{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 14px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
   pointer-events:none}
+.cta{pointer-events:auto;display:inline-block;background:var(--bone);color:var(--ember);padding:.55rem 1.05rem;border-radius:2px;
+  font-size:.92rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px rgba(10,4,2,.35);transition:background .25s}
+.cta:hover{background:#fff}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.2rem;margin-top:2rem}
+.actions .btn{margin-top:0}
+a.btn{text-decoration:none}
+.btn.btn--fill{background:var(--bone);color:var(--ember);border-color:var(--bone)}
+.btn.btn--fill:hover{background:#fff}
+.board a{color:inherit}
 .mark{display:inline-flex;pointer-events:auto;border-radius:50%;box-shadow:0 2px 14px rgba(10,4,2,.45)}
 .mark img{width:56px;height:56px;display:block;border-radius:50%}
 .rail{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);
@@ -94,6 +113,8 @@ p{margin:0}
 @media (max-width:760px),(max-aspect-ratio:17/20){
   body{font-size:16px}
   .mark img{width:46px;height:46px}
+  .cta{padding:.5rem .85rem;font-size:.85rem}
+  .actions{margin-top:1.2rem}
   .panel{align-items:flex-end;padding:0 max(20px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 64px) max(20px,env(safe-area-inset-left,0px))}
   .panel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:80%;z-index:-1;
     background:linear-gradient(to top,var(--scrim) 40%,transparent)}
@@ -127,6 +148,7 @@ p{margin:0}
 
 <header class="top">
   <a class="mark" href="#top" id="markLink" aria-label="iCafé, back to the start"><img src="img/logo.png" alt="iCafé"></a>
+  <a class="cta" href="https://www.google.com/maps/search/?api=1&amp;query=Church+of+God+Dasmari%C3%B1as%2C+Aguinaldo+Highway%2C+Dasmari%C3%B1as%2C+Cavite" target="_blank" rel="noopener">Get directions</a>
 </header>
 <nav class="rail" id="rail" aria-label="Chapters"></nav>
 
@@ -136,12 +158,12 @@ p{margin:0}
 <section class="panel panel--center" id="p0" aria-labelledby="h0">
   <div class="col">
     <h1 id="h0"><span class="line"><span>In every cup you drink,</span></span><span class="line"><span>you help build the church.</span></span></h1>
-    <p class="lede">iCafé serves coffee, tea and cold drinks. Scroll to take a look inside.</p>
+    <p class="lede">iCafé is the coffee shop inside the Church of God building in Dasmariñas, Cavite. Dine in or take out.</p>
     <button class="btn" type="button" data-go="1">Take a look</button>
   </div>
 </section>
 
-<section class="panel" id="p1" aria-labelledby="h1t" inert>
+<section class="panel" id="p1" aria-labelledby="h1t">
   <div class="col">
     <h2 id="h1t">Hot or iced.</h2>
     <p class="body">Pick how you take it.</p>
@@ -153,7 +175,7 @@ p{margin:0}
   </div>
 </section>
 
-<section class="panel" id="p2" aria-labelledby="h2t" inert>
+<section class="panel" id="p2" aria-labelledby="h2t">
   <div class="col">
     <h2 id="h2t">What's on the board.</h2>
     <dl class="board">
@@ -161,11 +183,12 @@ p{margin:0}
       <div><dt>Chocolate</dt><dd>Hot chocolate and iced chocolate.</dd></div>
       <div><dt>Soda coolers</dt><dd>Apple, strawberry, lychee and passion fruit.</dd></div>
       <div><dt>Smoothies</dt><dd>Blended cold.</dd></div>
+      <div><dt>Visitor favorites</dt><dd>Coffee jelly, mango tango and dark chocolate, with oreo or blueberry cheesecake, chocolate mousse and tiramisu.</dd></div>
     </dl>
   </div>
 </section>
 
-<section class="panel" id="p3" aria-labelledby="h3t" inert>
+<section class="panel" id="p3" aria-labelledby="h3t">
   <div class="col">
     <h2 id="h3t">Stay a while.</h2>
     <p class="body">Choose a view.</p>
@@ -179,7 +202,7 @@ p{margin:0}
   </div>
 </section>
 
-<section class="panel" id="p4" aria-labelledby="h4t" inert>
+<section class="panel" id="p4" aria-labelledby="h4t">
   <div class="col">
     <h2 id="h4t">Why iCafé</h2>
     <ul class="acro" aria-label="I connect, assist, fellowship, enjoy">
@@ -190,9 +213,24 @@ p{margin:0}
     </ul>
     <div class="churchmark">
       <img src="img/church.jpg" alt="We Exalt You Jesus!">
-      <p>In every cup you drink, you help build the church.</p>
+      <p>In every cup you drink, you help build the church. What you spend here goes toward building churches in the provinces.</p>
     </div>
-    <button class="btn" type="button" data-go="0">Back to the start</button>
+    <button class="btn" type="button" data-go="5">Find us</button>
+  </div>
+</section>
+<section class="panel" id="p5" aria-labelledby="h5t">
+  <div class="col">
+    <h2 id="h5t">Come by.</h2>
+    <p class="body">Look for the building with the colorful front.</p>
+    <dl class="board">
+      <div><dt>Where</dt><dd>Inside the Church of God building, Marilag Subdivision, Aguinaldo Highway, Dasmariñas, Cavite.</dd></div>
+      <div><dt>How</dt><dd>Dine in or take out. Visitors describe it as calm and spacious, good for meetings and working.</dd></div>
+      <div><dt>Call</dt><dd><a href="tel:+63464165869">+63 46 416 5869</a> (church office)</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn btn--fill" href="https://www.google.com/maps/search/?api=1&amp;query=Church+of+God+Dasmari%C3%B1as%2C+Aguinaldo+Highway%2C+Dasmari%C3%B1as%2C+Cavite" target="_blank" rel="noopener">Get directions</a>
+      <button class="btn" type="button" data-go="0">Back to the start</button>
+    </div>
   </div>
 </section>
 </main>
@@ -201,7 +239,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-const N=5, STEP=30, EXTRA=.6, DRIFT=1.0;
+const N=6, STEP=30, EXTRA=.6, DRIFT=1.0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mot=reduce?0:1;
 const mq=matchMedia('(max-width:760px), (max-aspect-ratio: 17/20)');
@@ -212,11 +250,11 @@ const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h
 const mixRGB=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const rgbCss=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
 
-const CHAPTERS=['Hello','Drinks','Board','Place','Why'];
-const SKY_TOP=['#5a2a10','#2b150b','#1c1511','#150c08','#6b3517'].map(hex2rgb);
-const SKY_BOT=['#7a3f1b','#4a2210','#33241a','#2a1a12','#8a4a22'].map(hex2rgb);
-const SHIFT_X=[0,.2,.2,.2,.2];   // desktop: scene slides right so copy can sit left
-const SHIFT_Y=[.2,.24,.24,.24,.26];  // phone: scene slides up so copy can sit below
+const CHAPTERS=['Hello','Drinks','Board','Place','Why','Visit'];
+const SKY_TOP=['#5a2a10','#2b150b','#1c1511','#150c08','#6b3517','#3a1d0e'].map(hex2rgb);
+const SKY_BOT=['#7a3f1b','#4a2210','#33241a','#2a1a12','#8a4a22','#6b3517'].map(hex2rgb);
+const SHIFT_X=[0,.2,.2,.2,.2,.2];   // desktop: scene slides right so copy can sit left
+const SHIFT_Y=[.2,.24,.24,.24,.26,.26];  // phone: scene slides up so copy can sit below
 const focus={f1:'hot',f3:'out'};
 
 /* ---------- DOM wiring ---------- */
@@ -331,8 +369,12 @@ function init3D(){
   card(4,'logo',4.2,P([0,0,.6],[0,0,0]));
   card(4,'exterior',1.9,P([-2.7,2.5,-1.5],[0,.2,.04],1,.8));
   card(4,'counter',1.9,P([2.3,2.6,-1.3],[0,-.2,-.03],1,.8));
-  card(4,'seating',1.9,P([2.4,-2.5,-.9],[0,-.2,.03],1,.8));
-  card(4,'latte-cups',2.0,P([-2.6,-2.6,-.7],[0,.2,-.03],1,.8));
+  card(4,'seating',1.9,P([2.4,-2.5,-.9],[0,-.2,.03],1,.8),{mfront:P([2.4,-1.7,-.9],[0,-.2,.03],1,.8)});
+  card(4,'latte-cups',2.0,P([-2.6,-2.6,-.7],[0,.2,-.03],1,.8),{mfront:P([-2.6,-1.7,-.7],[0,.2,-.03],1,.8)});
+  /* stage 5: find us */
+  card(5,'exterior',4.4,P([.1,.1,.6],[0,-.04,0]));
+  card(5,'logo',1.8,P([2.1,-2.3,1.2],[0,-.15,0]),{mfront:P([2.0,6.5,1.2],[0,-.15,0])});
+  card(5,'counter',1.9,P([-2.4,-2.5,-.9],[0,.2,-.03],1,.8),{mfront:P([-2.6,6.5,-1.5],[0,.2,-.03],1,.8)});
   /* unfocused photos in a set tuck into these slots, in order */
   const SLOTS={f1:[P([-1.9,-2.3,-1.4],[0,.22,.04],.55,.5)],
                f3:[P([-1.9,2.2,-1.4],[0,.24,.03],.5,.5),P([-1.9,-2.3,-1.2],[0,.24,-.03],.5,.5)]};
